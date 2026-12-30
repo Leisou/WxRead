@@ -16,14 +16,15 @@ on:
     #- cron: '0 14 * * *'
   workflow_dispatch:  # 手动触发
     inputs:
-      simulate_failure:
-        description: '模拟失败（仅用于验证失败推送链路，填 true 时跳过阅读直接发失败告警）'
+      simulate:
+        description: '验证模式：none=正常阅读；success=仅发成功报文；failure=仅发失败报文'
         required: false
-        default: 'false'
+        default: 'none'
         type: choice
         options:
-          - 'false'
-          - 'true'
+          - none
+          - success
+          - failure
 
 jobs:
   deploy:
@@ -62,11 +63,18 @@ jobs:
         READ_NUM: ${{ vars.READ_NUM }}  # 使用 Repository Variables
 
       run: |
-        if [ "${{ inputs.simulate_failure }}" = "true" ]; then
-          echo "模拟失败：跳过阅读，直接发送失败告警。"
-          python -c "import os; from push import push; push('手动模拟的失败场景，用于验证失败推送链路。', os.getenv('PUSH_METHOD'), is_success=False)"
-          exit 1
-        fi
+        case "${{ inputs.simulate }}" in
+          success)
+            echo "验证模式：仅发送成功报文。"
+            python push_probe.py success
+            exit 0
+            ;;
+          failure)
+            echo "验证模式：仅发送失败报文。"
+            python push_probe.py failure
+            exit 1
+            ;;
+        esac
         python main.py
 
     - name: Notify failure via PushPlus
