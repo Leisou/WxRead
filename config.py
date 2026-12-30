@@ -13,6 +13,16 @@ READ_NUM = int(os.getenv('READ_NUM') or 40)
 PUSH_METHOD = "" or os.getenv('PUSH_METHOD')
 # pushplus推送时需填
 PUSHPLUS_TOKEN = "" or os.getenv("PUSHPLUS_TOKEN")
+# pushplus 渠道分流：成功沿用默认渠道（钉钉机器人），失败改走微信服务号
+# PUSHPLUS_SUCCESS_CHANNEL：成功时的 channel。留空表示不传该参数，
+#   即沿用 pushplus 个人中心里设置的「默认推送渠道」（你已设为钉钉机器人）。
+#   若哪天默认渠道不是钉钉，可显式填 webhook，并配合 PUSHPLUS_WEBHOOK_OPTION 使用。
+PUSHPLUS_SUCCESS_CHANNEL = os.getenv("PUSHPLUS_SUCCESS_CHANNEL") or ""
+# PUSHPLUS_WEBHOOK_OPTION：仅当 PUSHPLUS_SUCCESS_CHANNEL=webhook 时才需要，
+#   填钉钉机器人在 pushplus「第三方配置」里的 webhook 编码（接口 option 参数）
+PUSHPLUS_WEBHOOK_OPTION = "" or os.getenv("PUSHPLUS_WEBHOOK_OPTION")
+# PUSHPLUS_FAIL_CHANNEL：失败时的 channel，默认 wechat（pushplus 微信服务号）
+PUSHPLUS_FAIL_CHANNEL = os.getenv("PUSHPLUS_FAIL_CHANNEL") or "wechat"
 # telegram推送时需填
 TELEGRAM_BOT_TOKEN = "" or os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = "" or os.getenv("TELEGRAM_CHAT_ID")

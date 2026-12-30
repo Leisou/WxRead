@@ -49,6 +49,21 @@
 
 **重要：除了READ_NUM配置在varables，其它的都配置在secrets里面的；需要推送`PUSH_METHOD`是必填的。**
 
+### PushPlus 分流推送（成功→钉钉，失败→微信服务号）
+
+当 `PUSH_METHOD=pushplus` 时，脚本按运行结果走不同渠道，**无需新增任何 Secret**：
+
+- **成功**：请求里不传 `channel`，沿用 pushplus 个人中心「功能设置 → 默认推送渠道」里已设好的渠道（钉钉机器人）。
+- **失败**：请求里显式传 `channel=wechat`，绕开默认渠道，直达 pushplus 微信服务号。
+
+前提：pushplus 的默认推送渠道已经设为钉钉机器人。若哪天默认渠道变了，可以加 Secret `PUSHPLUS_SUCCESS_CHANNEL=webhook` 和 `PUSHPLUS_WEBHOOK_OPTION=<webhook 编码>` 显式指定；`PUSHPLUS_FAIL_CHANNEL` 不填则默认 `wechat`。
+
+补充说明：
+
+- 若成功消息推送钉钉失败（网络异常或 pushplus 返回业务错误码），会自动降级改推微信服务号，标题带「钉钉推送失败」后缀。
+- 失败通知的重试间隔更短（30~60 秒，共 3 次），保证告警尽快送达。
+- 若脚本因未预期异常直接退出、脚本内部又没来得及发失败通知，Actions 的 `Notify failure via PushPlus` 步骤会补发一条微信告警。
+
 ### 视频教程
 
 [![视频教程](https://github.com/user-attachments/assets/ec144869-3dbb-40fe-9bc5-f8bf1b5fce3c)](https://www.bilibili.com/video/BV1kJ6gY3En3/ "点击查看视频")

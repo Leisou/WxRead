@@ -24,6 +24,12 @@ services:
       PUSH_METHOD: ""
       # PushPlus 推送配置
       PUSHPLUS_TOKEN: ""
+      # PushPlus 渠道分流：成功沿用默认渠道（钉钉机器人），失败改走微信服务号
+      # 留空即不传 channel，沿用 pushplus 个人中心的默认推送渠道
+      PUSHPLUS_SUCCESS_CHANNEL: ""
+      # 仅当上面填 webhook 时才需要，填钉钉机器人的 webhook 编码
+      PUSHPLUS_WEBHOOK_OPTION: ""
+      PUSHPLUS_FAIL_CHANNEL: "wechat"
       # Telegram 推送配置
       TELEGRAM_BOT_TOKEN: ""
       TELEGRAM_CHAT_ID: ""

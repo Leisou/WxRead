@@ -15,6 +15,15 @@ on:
     # 晚间任务：北京时间每天 22:00（UTC 14:00）
     #- cron: '0 14 * * *'
   workflow_dispatch:  # 手动触发
+    inputs:
+      simulate_failure:
+        description: '模拟失败（仅用于验证失败推送链路，填 true 时跳过阅读直接发失败告警）'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
   deploy:
@@ -53,7 +62,24 @@ jobs:
         READ_NUM: ${{ vars.READ_NUM }}  # 使用 Repository Variables
 
       run: |
+        if [ "${{ inputs.simulate_failure }}" = "true" ]; then
+          echo "模拟失败：跳过阅读，直接发送失败告警。"
+          python -c "import os; from push import push; push('手动模拟的失败场景，用于验证失败推送链路。', os.getenv('PUSH_METHOD'), is_success=False)"
+          exit 1
+        fi
         python main.py
+
+    - name: Notify failure via PushPlus
+      if: failure()
+      env:
+        PUSH_METHOD: ${{ secrets.PUSH_METHOD }}
+        PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        WXPUSHER_SPT: ${{ secrets.WXPUSHER_SPT }}
+        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        SERVERCHAN_SPT: ${{ secrets.SERVERCHAN_SPT }}
+      run: |
+        python notify_failure.py
 
   keepalive-job:
     name: Keepalive Workflow
